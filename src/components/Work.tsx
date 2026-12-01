@@ -120,7 +120,8 @@ function FacetPanel({ facet, slug, dir }: { facet: Facet; slug: string; dir: 1 |
         </div>
       </div>
 
-      <div className="lg:col-span-7">
+      {/* the screenshot is what a self-touring stop centres on screen */}
+      <div className="lg:col-span-7" data-autoscroll-anchor>
         <Scroll3D dir={dir}>
           <ClipReveal>
             {screenshots[slug]?.[facet.kind] ? (

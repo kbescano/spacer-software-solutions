@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useTransform } from "motion/react";
 import { site } from "@/data/site";
 import { screenshots } from "@/data/screenshots";
 import { ProjectMock, RealShot } from "./Mockups";
-import { Drift, FadeUp, Ghost, SectionLabel, Shine, Split, useFlickerReplay } from "./Reveal";
+import { Drift, FadeUp, Ghost, SectionLabel, Shine, Split, useFlickerReplay, useSmoothProgress } from "./Reveal";
 
 // The reveal — a public website opening up, mid-scroll, to show the private
 // portal already running underneath it. The page's one engineered peak:
@@ -50,10 +50,8 @@ function StaticReveal({ primegen }: { primegen: NonNullable<(typeof screenshots)
 
 function ScrollReveal({ primegen }: { primegen: NonNullable<(typeof screenshots)["primegen"]>["website"] }) {
   const pinRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: pinRef,
-    offset: ["start start", "end start"],
-  });
+  // smoothed, so the hatch opens evenly even under the slow self-touring scroll
+  const scrollYProgress = useSmoothProgress(pinRef, ["start start", "end start"]);
 
   const siteY = useTransform(scrollYProgress, [0, 0.15, 0.6], ["0%", "0%", "-85%"]);
   const siteOpacity = useTransform(scrollYProgress, [0, 0.15, 0.35, 0.55], [1, 1, 0.2, 0]);

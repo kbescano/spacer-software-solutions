@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
   motion,
   useMotionTemplate,
@@ -416,12 +416,24 @@ export function Drift({
   );
 }
 
+// Scroll progress through an element, with a light spring on it. The
+// self-touring scroll moves the page in whole-pixel steps (1px, 2px, 1px…), and
+// anything big that tilts or scales with the scroll shows each step as a
+// judder; the spring turns the steps back into continuous motion.
+export function useSmoothProgress(
+  ref: RefObject<HTMLElement | null>,
+  offset: NonNullable<Parameters<typeof useScroll>[0]>["offset"],
+) {
+  const { scrollYProgress } = useScroll({ target: ref, offset });
+  return useSpring(scrollYProgress, { stiffness: 80, damping: 24, mass: 0.6, restDelta: 0.0005 });
+}
+
 // Ghost — a giant outlined numeral behind a section, rising slower than the
 // page so it reads as a layer far behind the content.
 export function Ghost({ children, className = "" }: { children: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scrollYProgress = useSmoothProgress(ref, ["start end", "end start"]);
   const y = useTransform(scrollYProgress, [0, 1], [160, -160]);
   const rotate = useTransform(scrollYProgress, [0, 1], [-4, 4]);
 
@@ -458,7 +470,7 @@ export function Scroll3D({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scrollYProgress = useSmoothProgress(ref, ["start end", "end start"]);
   const at = [0, 0.38, 0.62, 1];
   const rotateX = useTransform(scrollYProgress, at, [38 * depth, 0, 0, -30 * depth]);
   const rotateY = useTransform(scrollYProgress, at, [-26 * dir * depth, 0, 0, 18 * dir * depth]);
