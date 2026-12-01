@@ -283,7 +283,7 @@ html.has-custom-cursor * {
   }
   /* exempt — a subtle sweep, not the large-scale motion this rule targets */
   .shine-el {
-    animation-duration: 1.3s !important;
+    animation-duration: 2.4s !important;
     animation-iteration-count: 1 !important;
   }
 }

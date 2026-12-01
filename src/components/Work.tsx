@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { demoRequestHref, projects, type Facet, type Project } from "@/data/site";
 import { screenshots } from "@/data/screenshots";
 import { META_EVENTS } from "@/lib/meta";
 import { trackMetaEvent } from "@/lib/meta-client";
+import type { AutoScrollHold } from "./AutoScroll";
 import { ProjectMock, RealShot } from "./Mockups";
 import {
   ClipReveal,
@@ -145,6 +146,25 @@ function CaseStudy({ project, index }: { project: Project; index: number }) {
   );
   const [active, setActive] = useState(0);
   const facet = facets[active];
+  const showRef = useRef<HTMLDivElement>(null);
+
+  // the self-touring page paused on this project: show the other deliverable
+  // part-way through the stop
+  const count = facets.length;
+  useEffect(() => {
+    if (count < 2) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onHold = (e: Event) => {
+      if ((e as CustomEvent<AutoScrollHold>).detail.el !== showRef.current) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => setActive((a) => (a + 1) % count), 2600);
+    };
+    window.addEventListener("autoscroll:hold", onHold);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("autoscroll:hold", onHold);
+    };
+  }, [count]);
 
   const deliverables = facets.map((f) => (f.kind === "website" ? "Website" : "Portal")).join(" + ");
 
@@ -187,59 +207,63 @@ function CaseStudy({ project, index }: { project: Project; index: number }) {
         </Scroll3D>
       </div>
 
-      {/* Website / Portal switcher */}
-      {facets.length > 1 && (
-        <div role="tablist" aria-label={`${project.title} deliverables`} className="grid grid-cols-2 gap-3">
-          {facets.map((f, i) => {
-            const selected = i === active;
-            return (
-              <button
-                key={f.kind}
-                id={project.slug === "primegen" && f.kind === "portal" ? "quote-destination" : undefined}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setActive(i)}
-                className={`relative rounded-2xl border px-4 py-4 text-left transition-[border-color,box-shadow] duration-300 md:px-7 md:py-6 ${
-                  selected
-                    ? "border-accent-bright/60 shadow-[0_14px_40px_-20px_rgb(var(--shadow-rgb)/0.5)]"
-                    : "border-line-strong hover:border-accent-bright"
-                }`}
-              >
-                {selected && (
-                  <motion.span
-                    layoutId={`${project.slug}-tab`}
-                    className="absolute inset-0 rounded-2xl bg-accent/60"
-                    transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                  />
-                )}
-                <span className="relative flex items-center justify-between gap-3">
-                  <span>
-                    <span className="label block text-[0.65rem] text-muted">0{i + 1}</span>
-                    <span
-                      className={`display mt-1 block text-[clamp(1.5rem,3.4vw,3rem)] transition-colors ${
-                        selected ? "text-fg" : "text-muted"
-                      }`}
-                    >
-                      {f.label}
+      {/* When the page tours itself, it stops here; a project with both a
+          website and a portal flips from one to the other during the stop. */}
+      <div ref={showRef} data-autoscroll-hold={facets.length > 1 ? 6500 : 3500}>
+        {/* Website / Portal switcher */}
+        {facets.length > 1 && (
+          <div role="tablist" aria-label={`${project.title} deliverables`} className="grid grid-cols-2 gap-3">
+            {facets.map((f, i) => {
+              const selected = i === active;
+              return (
+                <button
+                  key={f.kind}
+                  id={project.slug === "primegen" && f.kind === "portal" ? "quote-destination" : undefined}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActive(i)}
+                  className={`relative rounded-2xl border px-4 py-4 text-left transition-[border-color,box-shadow] duration-300 md:px-7 md:py-6 ${
+                    selected
+                      ? "border-accent-bright/60 shadow-[0_14px_40px_-20px_rgb(var(--shadow-rgb)/0.5)]"
+                      : "border-line-strong hover:border-accent-bright"
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId={`${project.slug}-tab`}
+                      className="absolute inset-0 rounded-2xl bg-accent/60"
+                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative flex items-center justify-between gap-3">
+                    <span>
+                      <span className="label block text-[0.65rem] text-muted">0{i + 1}</span>
+                      <span
+                        className={`display mt-1 block text-[clamp(1.5rem,3.4vw,3rem)] transition-colors ${
+                          selected ? "text-fg" : "text-muted"
+                        }`}
+                      >
+                        {f.label}
+                      </span>
+                    </span>
+                    <span className="hidden sm:block">
+                      <StatusChip facet={f} />
                     </span>
                   </span>
-                  <span className="hidden sm:block">
+                  <span className="relative mt-3 block sm:hidden">
                     <StatusChip facet={f} />
                   </span>
-                </span>
-                <span className="relative mt-3 block sm:hidden">
-                  <StatusChip facet={f} />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-      <AnimatePresence mode="wait">
-        <FacetPanel key={facet.kind} facet={facet} slug={project.slug} dir={index % 2 ? -1 : 1} />
-      </AnimatePresence>
+        <AnimatePresence mode="wait">
+          <FacetPanel key={facet.kind} facet={facet} slug={project.slug} dir={index % 2 ? -1 : 1} />
+        </AnimatePresence>
+      </div>
     </article>
   );
 }

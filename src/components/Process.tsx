@@ -38,7 +38,7 @@ export function Process() {
         </div>
 
         {/* grid of cards */}
-        <ol className="grid gap-4 sm:grid-cols-2 md:col-span-7 md:gap-5">
+        <ol className="grid gap-4 sm:grid-cols-2 md:col-span-7 md:gap-5" data-autoscroll-hold="3200">
           {steps.map((step, i) => (
             <li key={step.title} className={i % 2 ? "sm:translate-y-16" : ""}>
               <Scroll3D dir={i % 2 ? -1 : 1} depth={0.55} className="h-full">

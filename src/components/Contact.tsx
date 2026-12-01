@@ -172,7 +172,7 @@ export function Contact() {
 
       {/* the last thing on the page keeps moving */}
       <div aria-hidden className="relative -mx-6 mt-24 md:-mx-10 md:mt-36">
-        <MarqueeRow items={["Let’s build", "Your system", "Websites", "Portals"]} baseVelocity={-1.4} outline />
+        <MarqueeRow items={["Let’s build", "Your system", "Websites", "Portals"]} baseVelocity={-0.7} outline />
       </div>
 
       <Footer />

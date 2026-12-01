@@ -30,7 +30,7 @@ export function MarqueeRow({
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const smooth = useSpring(scrollVelocity, { damping: 50, stiffness: 400 });
-  const boost = useTransform(smooth, [0, 1000], [0, 5], { clamp: false });
+  const boost = useTransform(smooth, [0, 1000], [0, 1.5], { clamp: false });
   const x = useTransform(baseX, (v) => `${wrap(v)}%`);
   const direction = useRef(baseVelocity < 0 ? -1 : 1);
 
@@ -97,13 +97,13 @@ export function Marquee() {
         className="relative z-10 -mx-[8vw] border-y border-line-strong bg-panel py-2 shadow-[0_30px_80px_-30px_rgb(var(--shadow-rgb)/0.9)] md:py-4"
         style={reduce ? { rotate: -2.5 } : { rotate: topTilt, y: topLift }}
       >
-        <MarqueeRow items={marquee.top} baseVelocity={-2.2} />
+        <MarqueeRow items={marquee.top} baseVelocity={-1.1} />
       </motion.div>
       <motion.div
         className="relative -mx-[8vw] -mt-6 border-y border-line bg-bg py-1 md:-mt-10 md:py-3"
         style={reduce ? { rotate: 1.75 } : { rotate: bottomTilt, y: bottomLift }}
       >
-        <MarqueeRow items={marquee.bottom} baseVelocity={2.2} outline />
+        <MarqueeRow items={marquee.bottom} baseVelocity={1.1} outline />
       </motion.div>
     </section>
   );

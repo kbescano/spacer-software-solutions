@@ -27,7 +27,7 @@ export function Services() {
         </Drift>
       </h2>
 
-      <Scroll3D depth={0.45} className="mt-16 md:mt-24">
+      <Scroll3D depth={0.45} className="mt-16 md:mt-24" hold={3000}>
         <div className="grid gap-px overflow-hidden rounded-3xl border border-line bg-line lg:grid-cols-3">
           {services.map((item, i) => (
             <Tilt key={item.title} max={5} glareClassName="rounded-none" className="h-full">

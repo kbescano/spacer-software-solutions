@@ -128,7 +128,7 @@ export function Split({
 
 // Shine — diagonal light sweep clipped to text, replays on an interval
 // while on screen. Plain CSS animation restarted via the Web Animations API.
-const SHINE_INTERVAL_MS = 5000;
+const SHINE_INTERVAL_MS = 8000;
 
 export function Shine({
   children,
@@ -204,7 +204,7 @@ export function Shine({
           "linear-gradient(100deg, transparent 42%, rgb(var(--outline-rgb)/0.9) 47%, rgb(var(--fg-rgb)/1) 50%, rgb(var(--outline-rgb)/0.9) 53%, transparent 58%)",
         backgroundSize: "300% 100%",
         backgroundPositionX: "150%",
-        animation: `shine-sweep 1.3s ${delay}s cubic-bezier(0.76,0,0.24,1) 1 forwards`,
+        animation: `shine-sweep 2.4s ${delay}s cubic-bezier(0.65,0,0.35,1) 1 forwards`,
       }}
     >
       {wordList.map((units, wi) => (
@@ -394,15 +394,15 @@ export function Drift({
   const tx = useSpring(
     raw,
     {
-      stiffness: 90,
-      damping: 24,
-      mass: 0.4,
+      stiffness: 30,
+      damping: 18,
+      mass: 1,
     },
   );
   const { scrollY } = useScroll();
-  const skew = useSpring(useTransform(useVelocity(scrollY), [-2500, 2500], [7, -7], { clamp: true }), {
-    stiffness: 260,
-    damping: 32,
+  const skew = useSpring(useTransform(useVelocity(scrollY), [-2500, 2500], [3, -3], { clamp: true }), {
+    stiffness: 90,
+    damping: 30,
   });
 
   return (
@@ -447,11 +447,14 @@ export function Scroll3D({
   className = "",
   dir = 1,
   depth = 1,
+  hold,
 }: {
   children: ReactNode;
   className?: string;
   dir?: 1 | -1;
   depth?: number;
+  /** Make this a stop (ms) for the self-touring page — see AutoScroll. */
+  hold?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -465,7 +468,7 @@ export function Scroll3D({
   const opacity = useTransform(scrollYProgress, [0, 0.22, 0.8, 1], [0.1, 1, 1, 0.3]);
 
   return (
-    <div ref={ref} className={className} style={{ perspective: 1500 }}>
+    <div ref={ref} className={className} style={{ perspective: 1500 }} data-autoscroll-hold={hold}>
       <motion.div
         className="will-change-transform"
         style={reduce ? undefined : { rotateX, rotateY, rotateZ, z, scale, opacity, transformStyle: "preserve-3d" }}

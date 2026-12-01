@@ -92,7 +92,7 @@ export function FAQ() {
         </Drift>
       </h2>
 
-      <Scroll3D depth={0.3} className="mt-16 md:mt-24">
+      <Scroll3D depth={0.3} className="mt-16 md:mt-24" hold={2200}>
         <Line />
         {faq.map((item, i) => (
           <FAQItem

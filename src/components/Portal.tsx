@@ -64,8 +64,9 @@ function ScrollReveal({ primegen }: { primegen: NonNullable<(typeof screenshots)
   const portalScale = useTransform(scrollYProgress, [0, 0.2, 0.6], [0.96, 0.96, 1]);
   const glowOpacity = useTransform(scrollYProgress, [0.15, 0.4, 0.7], [0, 0.9, 0.5]);
 
+  // the long pinned stretch tours at a quicker pace than the rest of the page
   return (
-    <div ref={pinRef} className="relative mt-20 h-[260vh] md:mt-28">
+    <div ref={pinRef} className="relative mt-20 h-[260vh] md:mt-28" data-autoscroll-speed="140">
       <div className="sticky top-[14vh] md:top-[16vh]">
         <div className="relative mx-auto aspect-[16/11] w-full max-w-5xl md:aspect-[16/9]">
           {/* portal layer — underneath, already there, waiting */}
